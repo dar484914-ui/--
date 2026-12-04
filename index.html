@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор операцій</title>
+</head>
+<body>
+
+    <h2>Калькулятор</h2>
+    <input type="number" id="num1" placeholder="Введіть перше число">
+    <input type="number" id="num2" placeholder="Введіть друге число">
+    <button onclick="calculate()">Порахувати</button>
+
+    <div id="result" style="margin-top: 20px;"></div>
+
+    <script>
+        function calculate() {
+            // Отримуємо значення з полів введення
+            let a = Number(document.getElementById('num1').value);
+            let b = Number(document.getElementById('num2').value);
+
+            // Виконуємо операції
+            let sum = a + b;
+            let sub = a - b;
+            let mul = a * b;
+            // Перевірка ділення на нуль
+            let div = b !== 0 ? (a / b) : "на нуль ділити не можна";
+
+            // Виводимо результати кожне з нового рядка
+            let output = `
+                ${a} + ${b} = ${sum}<br>
+                ${a} - ${b} = ${sub}<br>
+                ${a} * ${b} = ${mul}<br>
+                ${a} / ${b} = ${div}
+            `;
+
+            document.getElementById('result').innerHTML = output;
+        }
+    </script>
+
+</body>
+</html>
