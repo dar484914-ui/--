@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Гра «Спіймай кульку»</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6fb;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .hud {
+      width: 100%;
+      max-width: 720px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      min-height: 110px;
+      justify-content: center;
+    }
+
+    .hits-left {
+      font-weight: 700;
+      color: #2563eb;
+      transition: font-size 0.2s ease, color 0.2s ease;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .win-message {
+      font-size: 28px;
+      font-weight: 800;
+      color: #16a34a;
+      min-height: 36px;
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      height: 420px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .ball {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff7b7b, #e11d48);
+      box-shadow: 0 6px 14px rgba(225, 29, 72, 0.35);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease;
+    }
+
+    .ball:active {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div id="winMessage" class="win-message"></div>
+    <div id="hitsLeftDisplay" class="hits-left"></div>
+  </div>
+
+  <div id="arena" class="arena">
+    <div id="ball" class="ball" title="Клікни по кульці!"></div>
+  </div>
+
+  <script>
+    const INITIAL_INTERVAL = 2000; // початковий інтервал (мс)
+    const STEP = 250;              // на скільки мс зменшується інтервал за влучення
+    const BASE_FONT_SIZE = 18;     // початковий розмір шрифту (px)
+    const FONT_STEP = 5;           // на скільки px росте шрифт щоразу, коли лишається менше влучень
+
+    let interval = INITIAL_INTERVAL;
+    let timerId = null;
+
+    const arena = document.getElementById('arena');
+    const ball = document.getElementById('ball');
+    const hitsLeftDisplay = document.getElementById('hitsLeftDisplay');
+    const winMessage = document.getElementById('winMessage');
+
+    function getRemainingHits(currentInterval) {
+      return Math.max(0, Math.ceil(currentInterval / STEP));
+    }
+
+    function updateHud() {
+      const remainingHits = getRemainingHits(interval);
+      const totalHits = Math.ceil(INITIAL_INTERVAL / STEP);
+      const passedHits = Math.max(0, totalHits - remainingHits);
+
+      // Чим менше влучень лишається, тим більший надпис
+      const fontSize = BASE_FONT_SIZE + passedHits * FONT_STEP;
+
+      hitsLeftDisplay.textContent = `Залишилось влучень до перемоги: ${remainingHits}`;
+      hitsLeftDisplay.style.fontSize = `${fontSize}px`;
+    }
+
+    function moveBall() {
+      const maxX = Math.max(0, arena.clientWidth - ball.offsetWidth);
+      const maxY = Math.max(0, arena.clientHeight - ball.offsetHeight);
+
+      const randomX = Math.floor(Math.random() * (maxX + 1));
+      const randomY = Math.floor(Math.random() * (maxY + 1));
+
+      ball.style.left = `${randomX}px`;
+      ball.style.top = `${randomY}px`;
+    }
+
+    function scheduleNextMove() {
+      clearTimeout(timerId);
+      timerId = setTimeout(() => {
+        moveBall();
+        scheduleNextMove();
+      }, interval);
+    }
+
+    function resetGame() {
+      interval = INITIAL_INTERVAL;
+      updateHud();
+      moveBall();
+      scheduleNextMove();
+    }
+
+    ball.addEventListener('click', () => {
+      winMessage.textContent = '';
+      interval -= STEP;
+
+      if (interval <= 0) {
+        winMessage.textContent = 'Ви виграли';
+        resetGame();
+        return;
+      }
+
+      updateHud();
+      moveBall();
+      scheduleNextMove();
+    });
+
+    window.addEventListener('resize', moveBall);
+
+    // Старт гри
+    updateHud();
+    moveBall();
+    scheduleNextMove();
+  </script>
+</body>
+</html>
