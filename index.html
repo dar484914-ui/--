@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Д.З. — Спіймай кульку та Влуч у ворота</title>
+
+  <!-- ==================== CSS ==================== -->
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #f3f5f9;
+      color: #1e293b;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 28px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 1.35rem;
+    }
+
+    /* --- Гра 1: Спіймай кульку --- */
+    .ball-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .remaining-label {
+      font-weight: 700;
+      color: #0f172a;
+      transition: font-size 0.2s ease, color 0.2s ease;
+    }
+
+    .meta-info {
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .win-banner {
+      min-height: 32px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #16a34a;
+      margin-bottom: 10px;
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .ball {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s ease;
+    }
+
+    .ball:active {
+      transform: scale(0.92);
+    }
+
+    /* --- Гра 2: Влуч у ворота --- */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    select, button.shoot-btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    button.shoot-btn {
+      background: #16a34a;
+      color: #fff;
+      border-color: #15803d;
+      font-weight: 600;
+    }
+
+    button.shoot-btn:hover {
+      background: #15803d;
+    }
+
+    .field {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      border: 2px solid #86efac;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .goal {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 76px;
+      border: 4px solid #ffffff;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #14532d;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .shot-marker {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .shot-hit {
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+
+    .shot-miss {
+      background: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+    }
+
+    .shot-status {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ==================== HTML ==================== -->
+  <div class="container">
+    <!-- Завдання 1: Гра "Спіймай кульку" -->
+    <section class="card" id="catch-ball-game">
+      <h2>1. Гра «Спіймай кульку»</h2>
+
+      <div class="ball-hud">
+        <div id="remaining-hits" class="remaining-label">Залишилось влучень до перемоги: 10</div>
+        <div class="meta-info">Інтервал: <span id="interval-value">2000</span> мс</div>
+      </div>
+
+      <div id="win-message" class="win-banner"></div>
+
+      <div id="arena" class="arena">
+        <button id="ball" class="ball" type="button" aria-label="Кулька"></button>
+      </div>
+    </section>
+
+    <!-- Завдання 2: Гра "Влуч у ворота" -->
+    <section class="card" id="goal-game">
+      <h2>2. Гра «Влуч у ворота»</h2>
+
+      <div class="controls">
+        <label for="power-select">Сила удару:</label>
+        <select id="power-select">
+          <option value="weak">Слабкий (точніший)</option>
+          <option value="medium" selected>Середній</option>
+          <option value="strong">Сильний (більший розкид)</option>
+        </select>
+
+        <button id="shoot-btn" class="shoot-btn" type="button">Пробити по воротах</button>
+      </div>
+
+      <div id="field" class="field">
+        <div class="goal">ВОРОТА</div>
+        <div id="shot-status" class="shot-status">Оберіть силу удару та натисніть «Пробити»</div>
+      </div>
+
+      <div>
+        <strong>Загальна статистика:</strong>
+        Влучань: <span id="total-hits">0</span> | Промахів: <span id="total-misses">0</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Сила удару</th>
+            <th>Влучань</th>
+            <th>Промахів</th>
+          </tr>
+        </thead>
+        <tbody id="power-stats-body">
+          <tr data-power="weak">
+            <td>Слабкий</td>
+            <td class="hits">0</td>
+            <td class="misses">0</td>
+          </tr>
+          <tr data-power="medium">
+            <td>Середній</td>
+            <td class="hits">0</td>
+            <td class="misses">0</td>
+          </tr>
+          <tr data-power="strong">
+            <td>Сильний</td>
+            <td class="hits">0</td>
+            <td class="misses">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // --- Завдання 1: Спіймай кульку ---
+    (() => {
+      const INITIAL_INTERVAL = 2000;
+      const STEP = 200; // зменшення інтервалу за кожне влучання (10 влучень до перемоги)
+
+      let intervalMs = INITIAL_INTERVAL;
+      let timerId = null;
+
+      const remainingEl = document.getElementById("remaining-hits");
+      const intervalEl = document.getElementById("interval-value");
+      const winMessageEl = document.getElementById("win-message");
+      const arenaEl = document.getElementById("arena");
+      const ballEl = document.getElementById("ball");
+
+      function moveBall() {
+        const maxX = Math.max(0, arenaEl.clientWidth - ballEl.offsetWidth);
+        const maxY = Math.max(0, arenaEl.clientHeight - ballEl.offsetHeight);
+        const randomX = Math.floor(Math.random() * (maxX + 1));
+        const randomY = Math.floor(Math.random() * (maxY + 1));
+
+        ballEl.style.left = `${randomX}px`;
+        ballEl.style.top = `${randomY}px`;
+      }
+
+      function updateHud() {
+        const remainingHits = Math.max(0, Math.ceil(intervalMs / STEP));
+        intervalEl.textContent = intervalMs;
+        remainingEl.textContent = `Залишилось влучень до перемоги: ${remainingHits}`;
+
+        // Чим менше влучень лишається, тим більшим є напис (від 16px до 36px)
+        const progress = (10 - remainingHits) / 10; // 0..1
+        const fontSizePx = 16 + progress * 20;
+        remainingEl.style.fontSize = `${fontSizePx}px`;
+      }
+
+      function restartLoop() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+        }
+        moveBall();
+        timerId = setInterval(moveBall, intervalMs);
+      }
+
+      ballEl.addEventListener("click", () => {
+        winMessageEl.textContent = "";
+        intervalMs = Math.max(0, intervalMs - STEP);
+
+        if (intervalMs <= 0) {
+          winMessageEl.textContent = "Ви виграли";
+          intervalMs = INITIAL_INTERVAL;
+        }
+
+        updateHud();
+        restartLoop();
+      });
+
+      updateHud();
+      restartLoop();
+    })();
+
+    // --- Завдання 2: Влуч у ворота ---
+    (() => {
+      const powerSelect = document.getElementById("power-select");
+      const shootBtn = document.getElementById("shoot-btn");
+      const fieldEl = document.getElementById("field");
+      const goalEl = fieldEl.querySelector(".goal");
+      const shotStatusEl = document.getElementById("shot-status");
+      const totalHitsEl = document.getElementById("total-hits");
+      const totalMissesEl = document.getElementById("total-misses");
+
+      // Максимальне горизонтальне відхилення від центру воріт залежно від сили удару
+      const powerSpread = {
+        weak: 85,
+        medium: 145,
+        strong: 220
+      };
+
+      const statsByPower = {
+        weak: { hits: 0, misses: 0 },
+        medium: { hits: 0, misses: 0 },
+        strong: { hits: 0, misses: 0 }
+      };
+
+      function renderStats() {
+        let totalHits = 0;
+        let totalMisses = 0;
+
+        Object.keys(statsByPower).forEach((power) => {
+          const { hits, misses } = statsByPower[power];
+          totalHits += hits;
+          totalMisses += misses;
+
+          const row = document.querySelector(`#power-stats-body tr[data-power="${power}"]`);
+          if (row) {
+            row.querySelector(".hits").textContent = hits;
+            row.querySelector(".misses").textContent = misses;
+          }
+        });
+
+        totalHitsEl.textContent = totalHits;
+        totalMissesEl.textContent = totalMisses;
+      }
+
+      shootBtn.addEventListener("click", () => {
+        const power = powerSelect.value;
+        const spread = powerSpread[power];
+
+        const fieldWidth = fieldEl.clientWidth;
+        const centerX = fieldWidth / 2;
+        const offsetX = (Math.random() * 2 - 1) * spread;
+        const shotX = Math.max(12, Math.min(fieldWidth - 12, centerX + offsetX));
+        const shotY = 54; // зона лінії воріт
+
+        const goalLeft = goalEl.offsetLeft;
+        const goalRight = goalLeft + goalEl.offsetWidth;
+        const isHit = shotX >= goalLeft && shotX <= goalRight;
+
+        if (isHit) {
+          statsByPower[power].hits += 1;
+          shotStatusEl.textContent = "Влучання! Гол!";
+        } else {
+          statsByPower[power].misses += 1;
+          shotStatusEl.textContent = "Промах!";
+        }
+
+        // Прибираємо попередню позначку удару та малюємо нову
+        const prevMarker = fieldEl.querySelector(".shot-marker");
+        if (prevMarker) prevMarker.remove();
+
+        const marker = document.createElement("div");
+        marker.className = `shot-marker ${isHit ? "shot-hit" : "shot-miss"}`;
+        marker.style.left = `${shotX}px`;
+        marker.style.top = `${shotY}px`;
+        fieldEl.appendChild(marker);
+
+        renderStats();
+      });
+
+      renderStats();
+    })();
+  </script>
+</body>
+</html>
